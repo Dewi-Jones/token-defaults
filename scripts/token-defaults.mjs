@@ -64,17 +64,17 @@ async function defaultPrototypeTokenSettings(actor, options, userId) {
 	if ( foundry.utils.isEmpty(defaults) ) return
 	
 	await actor.update({prototypeToken: defaults});
-	console.log(`Prototype Token Defaults Applied to ${actor.uuid} (${actor.name})`);
+	console.log(`Token Defaults | Prototype Token Defaults Applied to ${actor.uuid} (${actor.name})`);
 }
 
 async function defaultTokenSettings(token, options, userId) {
 	if ( game.user.id !== userId ) return
 	if ( !game.settings.get("token-defaults", "token-create") ) return
-	if ( !token.actor?.type ) return console.log(`No Actor Type found for ${token.uuid} (${token.name})`)
+	if ( !token.actor?.type ) return console.log(`Token Defaults | No Actor Type found for ${token.uuid} (${token.name})`)
 	
 	const defaults = getDefaults(token.actor.type, "token");
 	if ( foundry.utils.isEmpty(defaults) ) return
 	
 	await token.update(defaults);
-	console.log(`Token Defaults Applied to ${token.uuid} (${token.name})`);
+	console.log(`Token Defaults | Token Defaults Applied to ${token.uuid} (${token.name})`);
 }

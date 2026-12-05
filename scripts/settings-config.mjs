@@ -165,7 +165,7 @@ export class TokenDefaultsConfig extends HandlebarsApplicationMixin(Application)
 			position: {
 				width: 400,
 			},
-			content: `<p><strong>${_loc("COMMON.AreYouSure")}</strong> ${_loc("TOKEN_DEFAULTS.SETTINGS.MENU.Confirm.Warning")}</p>`,
+			content: `<p><strong>${loc("COMMON.AreYouSure")}</strong> ${loc("TOKEN_DEFAULTS.SETTINGS.MENU.Confirm.Warning")}</p>`,
 			yes: {
 				callback: async () => {
 					await Actor.TYPES.forEach((type) => {
@@ -180,21 +180,21 @@ export class TokenDefaultsConfig extends HandlebarsApplicationMixin(Application)
 	static async _applyDefaults(event, form, formData) {
 		const content = window.document.createElement("div");
 		const warning = window.document.createElement("p");
-		warning.innerHTML = `<strong>${_loc("COMMON.AreYouSure")}</strong> ${_loc("TOKEN_DEFAULTS.SETTINGS.MENU.Apply.Warning")}`;
+		warning.innerHTML = `<strong>${loc("COMMON.AreYouSure")}</strong> ${loc("TOKEN_DEFAULTS.SETTINGS.MENU.Apply.Warning")}`;
 		const actorType = createFormGroup({
-			label: _loc("TOKEN_DEFAULTS.SETTINGS.MENU.Apply.ActorType"),
+			label: loc("TOKEN_DEFAULTS.SETTINGS.MENU.Apply.ActorType"),
 			input: createSelectInput({
 				name: "actorType",
-				options: Actor.TYPES.map(type => ({value: type, label: type === "base" ? _loc("SETTINGS.PrototypeTokenOverrides.TABS.AllTypes.Label") : _loc(`TYPES.Actor.${type}`)})),
+				options: Actor.TYPES.map(type => ({value: type, label: type === "base" ? loc("SETTINGS.PrototypeTokenOverrides.TABS.AllTypes.Label") : loc(`TYPES.Actor.${type}`)})),
 				disabled: Actor.TYPES.length <= 1
 			}),
 			classes: Actor.TYPES.length === 1 ? ["hidden"] : []
 		});
 		const tokenType = createFormGroup({
-			label: _loc("TOKEN_DEFAULTS.SETTINGS.MENU.Apply.TokenType"),
+			label: loc("TOKEN_DEFAULTS.SETTINGS.MENU.Apply.TokenType"),
 			input: createSelectInput({
 				name: "tokenType",
-				options: [{value: "token", label: _loc("DOCUMENT.Tokens")}, {value: "prototype", label: _loc("TOKEN_DEFAULTS.SETTINGS.MENU.Apply.Prototype")}]
+				options: [{value: "token", label: loc("DOCUMENT.Tokens")}, {value: "prototype", label: loc("TOKEN_DEFAULTS.SETTINGS.MENU.Apply.Prototype")}]
 			}),
 		});
 		content.append(warning, actorType, tokenType);
@@ -231,25 +231,26 @@ export class TokenDefaultsConfig extends HandlebarsApplicationMixin(Application)
 				actor => ( {prototypeToken: defaults[actor.type]} ),
 				actor => ( !!defaults[actor.type] )
 			);
-			console.log("Defaults applied to Prototype Tokens.");
+			console.log("Token Defaults | Applying Defaults to Prototype Tokens.");
 		} else {
 			game.scenes.forEach((scene) => {
 				const updates = scene.tokens.reduce((result, token) => {
 					if ( !token.actor ) {
-						result.push(foundry.utils.mergeObject({_id: token.id}, defaults.base, { inplace: false }))
+						if ( input.actorType === "base" ) result.push(foundry.utils.mergeObject({_id: token.id}, defaults.base, { inplace: false }))
 						return result
 					}
-					if ( !defaults[token.actor.type] ) {
-						result.push(foundry.utils.mergeObject({_id: token.id}, defaults.base, { inplace: false }))
+					
+					if ( defaults[token.actor.type] && [token.actor.type, "base"].includes(input.actorType) ) {
+						result.push(foundry.utils.mergeObject({_id: token.id}, defaults[token.actor.type], { inplace: false }))
 						return result
 					}
-					result.push(foundry.utils.mergeObject({_id: token.id}, defaults[token.actor.type], { inplace: false }))
 					return result
 				}, []);
+				
 				if ( !updates ) return
 				if ( updates.length === 0 ) return
 				scene.updateEmbeddedDocuments("Token", updates);
-				console.log(`Defaults applied to ${updates.length} Tokens in scene: ${scene.name} (${scene.id})`);
+				console.log(`Token Defaults | Applying Defaults to ${updates.length} Tokens in scene: ${scene.name} (${scene.id})`);
 			})
 		}
 	}
@@ -260,4 +261,8 @@ export function getDefaults(actorType, tokenType) {
 	if ( tokenType === "token" && defaults.appendNumber !== undefined ) delete defaults.appendNumber
 	if ( tokenType === "token" && defaults.prependAdjective !== undefined ) delete defaults.prependAdjective
 	return defaults
+}
+
+function loc(string) {
+	return game.release.generation > 13 ? _loc(string) : game.i18n.localize(string);
 }
