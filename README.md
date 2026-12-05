@@ -11,7 +11,9 @@ The module can also apply the Token Defaults to created Tokens. This needs to be
 
 **Existing Tokens and Actors**
 
-This module does not affect any existing Tokens or Actors. It only ever does something when creating a Token or Actor.
+This module does not automatically change any existing Tokens or Actors. Via the "Apply Defaults" Button in the Settings Dialog, you can apply the configured defaults to existing Actors Prototype Tokens, or Tokens in your World.
+
+
 
 **Systems**
 
