@@ -151,7 +151,12 @@ export class TokenDefaultsConfig extends HandlebarsApplicationMixin(Application)
 			if ( formData.object[key] === undefined ) delete formData.object[key]
 		}
 		
-		for ( const [key, value] of Object.entries(foundry.utils.expandObject(formData.object)) ) {
+		const defaults = foundry.utils.expandObject(formData.object);
+		Actor.TYPES.forEach((type) => {
+			if ( !defaults[type] ) defaults[type] = {};
+		});
+		
+		for ( const [key, value] of Object.entries(defaults) ) {
 			game.settings.set("token-defaults", key, value)
 		}
 	}
